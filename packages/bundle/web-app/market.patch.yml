@@ -1,0 +1,17 @@
+# The plugin market, mounted as its own patch layer.
+#
+# `plugin-market` is the Host reader of the index sources the user configures;
+# its `plugin_market` tool row lives in the agent presets, so a model can search
+# a configured market and install a bundle without the user opening Settings.
+# `ui-plugin-market` is the Discover tab of the Plugins page over the same
+# `pluginMarket` Remote.
+
+- insert:
+    - id: ui-plugin-market
+      name: '@deepseek-ai/dsh-client-ui-plugin-market'
+
+# Without a profile-backed Host the market reports itself unavailable, exactly
+# as the plugin manager row does.
+- id: plugin-market
+  name: '@deepseek-ai/dsh-plugin-market'
+  disabled: !!js "!ctx.get('profileContext')"
