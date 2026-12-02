@@ -16,9 +16,18 @@
  */
 
 import { Command, CommanderError, InvalidArgumentError } from 'commander'
+import { assertBotName } from './home.ts'
+
+/** Root selection shared by the boot and dump invocations. */
+interface RootSelection {
+  /** Explicit harness home (`--home`), highest precedence. */
+  home?: string | undefined
+  /** Bot name (`--bot`): its own complete home under the bots root. */
+  bot?: string | undefined
+}
 
 /** Boot a named profile and hand it the invocation's inner arguments. */
-interface ProfileInvocation {
+interface ProfileInvocation extends RootSelection {
   mode: 'profile'
   profile: string
   /** Shipped template that replaces the named profile. */
@@ -30,7 +39,7 @@ interface ProfileInvocation {
 }
 
 /** Print a composed profile tree and exit without booting. */
-interface DumpConfigInvocation {
+interface DumpConfigInvocation extends RootSelection {
   mode: 'dump-config'
   profile: string
   /** Shipped template that replaces the named profile. */
@@ -41,7 +50,7 @@ interface DumpConfigInvocation {
 }
 
 /** Print declared plugin schemas without mounting the profile. */
-interface DumpConfigSchemaInvocation {
+interface DumpConfigSchemaInvocation extends RootSelection {
   mode: 'dump-config-schema'
   profile: string
   /** Shipped template that replaces the named profile. */
@@ -71,7 +80,7 @@ interface ExitInvocation {
 export type DshInvocation = ProfileInvocation | DumpConfigInvocation | DumpConfigSchemaInvocation | PluginInvocation | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
-interface BootOptions {
+interface BootOptions extends RootSelection {
   patch?: string[]
   dumpConfig?: boolean
   dumpDefaultConfig?: boolean
@@ -107,6 +116,8 @@ Examples:
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
   dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  dsh --home D:\\bots\\sales web             boot with every user-data file under one chosen directory
+  dsh --bot sales web                       boot the "sales" bot: an independent home under the bots root
 `
 
 /**
@@ -122,9 +133,22 @@ function resolveBoot(program: Command, profile: string, options: BootOptions, ar
   const patches = options.patch ?? []
   if (patches.includes('')) program.error('error: --patch needs a path')
   if (options.fromDefaultProfile === '') program.error('error: --from-default-profile needs a name')
+  // One harness home per process: --bot already answers which home it is.
+  if (options.home !== undefined && options.bot !== undefined) {
+    program.error('error: --home and --bot address the same home; pass only one')
+  }
+  if (options.home === '') program.error('error: --home needs a directory')
+  if (options.bot !== undefined) {
+    try {
+      assertBotName(options.bot)
+    } catch (error) {
+      program.error(`error: ${(error as Error).message}`)
+    }
+  }
+  const root: RootSelection = { home: options.home, bot: options.bot }
   const dumps = [options.dumpConfig, options.dumpDefaultConfig, options.dumpConfigSchema].filter(Boolean)
   if (dumps.length === 0) {
-    return { mode: 'profile', profile, fromDefaultProfile: options.fromDefaultProfile, patches, args }
+    return { mode: 'profile', profile, ...root, fromDefaultProfile: options.fromDefaultProfile, patches, args }
   }
   if (dumps.length > 1) {
     program.error('error: --dump-config, --dump-default-config, and --dump-config-schema are mutually exclusive')
@@ -136,13 +160,13 @@ function resolveBoot(program: Command, profile: string, options: BootOptions, ar
     program.error(`error: config dumps take no app arguments, got ${args.map(argument => JSON.stringify(argument)).join(' ')}`)
   }
   if (options.dumpConfigSchema === true) {
-    return { mode: 'dump-config-schema', profile, fromDefaultProfile: options.fromDefaultProfile, patches }
+    return { mode: 'dump-config-schema', profile, ...root, fromDefaultProfile: options.fromDefaultProfile, patches }
   }
   const defaultOnly = options.dumpDefaultConfig === true
   if (defaultOnly && patches.length > 0) {
     program.error('error: --dump-default-config prints the bundle layers and takes no --patch')
   }
-  return { mode: 'dump-config', profile, fromDefaultProfile: options.fromDefaultProfile, defaultOnly, patches }
+  return { mode: 'dump-config', profile, ...root, fromDefaultProfile: options.fromDefaultProfile, defaultOnly, patches }
 }
 
 /**
@@ -178,6 +202,8 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
     .option('--profile <name>', 'the profile under $DSH_HOME/profiles to boot', selectProfile)
     .option('--from-default-profile <name>', 'replace a custom profile with a fresh copy of a shipped profile template')
     .option('--patch <path>', 'extra patch-list overlay applied after the profile layer (repeatable)', collect)
+    .option('--home <dir>', 'use this directory as the harness home (configuration, sessions, credentials) instead of $DSH_HOME')
+    .option('--bot <name>', 'use <bots root>/<name> as the harness home, so each bot keeps its own independent configuration')
     .option('--dump-config', 'print the composed profile tree and exit')
     .option('--dump-config-schema', 'print JSON Schema for profile entries and patches without mounting')
     .option('--dump-default-config', 'print the profile tree without its user layer or --patch overlays and exit')
@@ -226,6 +252,6 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
     return { mode: 'exit', exitCode: error.exitCode }
   }
   /* v8 ignore next -- an action resolves or Commander throws */
-  if (resolved === undefined) throw new Error('dsh: no invocation resolved')
+  if (resolved === undefined) throw new Error('dsh: no resolved invocation')
   return resolved
 }
