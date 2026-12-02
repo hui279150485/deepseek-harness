@@ -8,11 +8,11 @@
 export interface Columns { sidebar: number; center: number; rightbar: number }
 
 /** Center width protected while the normal right column is open. */
-export const CENTER_MIN = 400
+export const CENTER_MIN = 320
 /** Sidebar drag clamp floor. */
-export const SIDEBAR_MIN = 264
-/** Sidebar drag clamp ceiling. */
-export const SIDEBAR_MAX = 420
+export const SIDEBAR_MIN = 180
+/** Sidebar drag ceiling as a fraction of the frame (the center keeps CENTER_MIN). */
+export const SIDEBAR_MAX_RATIO = 0.8
 /** Sidebar width before any user drag. */
 export const SIDEBAR_DEFAULT = 280
 /** Closed-sidebar rail: a 24px icon column between 16px horizontal paddings. */
@@ -24,11 +24,23 @@ export const SIDEBAR_DRAWER_BREAKPOINT = 768
  * (stores.ts narrowExpanded). */
 export const SIDEBAR_AUTO_COLLAPSE = 1024
 /** Right column drag clamp floor. */
-export const RIGHTBAR_MIN = 300
+export const RIGHTBAR_MIN = 240
 /** Maximum normal right panel width as a fraction of the frame. */
-export const RIGHTBAR_MAX_RATIO = 0.7
+export const RIGHTBAR_MAX_RATIO = 0.88
 /** First-open right panel preference as a fraction of the frame. */
 export const RIGHTBAR_DEFAULT_RATIO = 0.45
+
+/**
+ * Widest sidebar the frame admits: the drag ceiling, bounded so the center
+ * column never falls below its own minimum. Free resizing rather than a fixed
+ * pixel cap is what lets one narrow frame and one ultrawide frame share a
+ * single preference.
+ * @param viewport - available frame width in px.
+ * @returns the sidebar clamp ceiling in px.
+ */
+export function sidebarMax(viewport: number): number {
+  return Math.max(SIDEBAR_MIN, Math.min(viewport - CENTER_MIN, viewport * SIDEBAR_MAX_RATIO))
+}
 
 /**
  * Clamp a panel width into its contract range.
@@ -55,7 +67,7 @@ export function clampWidth(px: number, min: number, max: number): number {
 export function computeColumns(
   viewport: number, sidebar: number, rightbar: number, collapsedWidth = SIDEBAR_COLLAPSED, centeredSidebar = false,
 ): Columns {
-  const s = sidebar === 0 ? collapsedWidth : centeredSidebar ? viewport / 2 : clampWidth(sidebar, SIDEBAR_MIN, SIDEBAR_MAX)
+  const s = sidebar === 0 ? collapsedWidth : centeredSidebar ? viewport / 2 : clampWidth(sidebar, SIDEBAR_MIN, sidebarMax(viewport))
   const available = viewport - s - CENTER_MIN
   const r = rightbar === 0 || available < RIGHTBAR_MIN
     ? 0
