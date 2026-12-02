@@ -10,13 +10,13 @@ import { assertNever, dockPaneIds } from './tree.ts'
 export const MAX_DOCK_PANES = 4
 
 /** Smallest fraction a divider drag may leave a pane, as a share of its split. */
-export const MIN_PANE_FRACTION = 0.12
+export const MIN_PANE_FRACTION = 0.06
 
 /** Size a tab takes when it first floats, in CSS pixels. */
 export const FLOAT_DEFAULT_SIZE = { width: 380, height: 300 } as const
 
 /** Smallest size a floating panel may be resized to, in CSS pixels. */
-export const FLOAT_MIN_SIZE = { width: 220, height: 140 } as const
+export const FLOAT_MIN_SIZE = { width: 160, height: 120 } as const
 
 /** Fraction of a pane's width or height that counts as its dock edge. */
 export const DOCK_EDGE_FRACTION = 0.25
