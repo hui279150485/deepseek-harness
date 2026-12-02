@@ -23,6 +23,7 @@
       "default": "./lib/startup.js"
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
+    "./market.patch.yml": "./market.patch.yml",
     "./presets/*.patch.yml": "./presets/*.patch.yml",
     "./src/*": "./src/*",
     "./package.json": "./package.json",
@@ -35,6 +36,7 @@
     "lib/index.js",
     "lib/startup.js",
     "cordis.patch.yml",
+    "market.patch.yml",
     "presets/standard.patch.yml",
     "presets/ptc.patch.yml",
     "presets/minimal.patch.yml",
@@ -50,6 +52,7 @@
     "bundle": {
       "patch": [
         "./cordis.patch.yml",
+        "./market.patch.yml",
         "./presets/standard.patch.yml",
         "./presets/ptc.patch.yml",
         "./presets/minimal.patch.yml",
