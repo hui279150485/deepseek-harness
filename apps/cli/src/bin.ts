@@ -9,6 +9,7 @@
 import { getDshRuntimeVersion, loadLayeredEnv, StartupError } from '@deepseek-ai/dsh-app-boot'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { parseDshArgs } from './args.ts'
+import { applyHomeSelection } from './home.ts'
 import { reportStartupFailure } from './startup-diagnostics.ts'
 import type { RunProfileOptions } from './profile-boot.ts'
 
@@ -27,6 +28,12 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
   const version = getDshRuntimeVersion()
   const { manageDesktopProfile, ...profileOptions } = options
   const invocation = parseDshArgs(process.argv.slice(2), version, manageDesktopProfile)
+  // Root selection lands before anything resolves its own data path, so one
+  // `--home`/`--bot` choice covers configuration, sessions, credentials, and
+  // profiles alike.
+  if ('home' in invocation || 'bot' in invocation) {
+    applyHomeSelection({ home: invocation.home, bot: invocation.bot })
+  }
 
   switch (invocation.mode) {
     case 'exit':
