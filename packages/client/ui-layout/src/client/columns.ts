@@ -8,9 +8,9 @@
 export interface Columns { sidebar: number; center: number; rightbar: number }
 
 /** Center width protected while the normal right column is open. */
-export const CENTER_MIN = 320
+export const CENTER_MIN = 400
 /** Sidebar drag clamp floor. */
-export const SIDEBAR_MIN = 180
+export const SIDEBAR_MIN = 264
 /** Sidebar drag ceiling as a fraction of the frame (the center keeps CENTER_MIN). */
 export const SIDEBAR_MAX_RATIO = 0.8
 /** Sidebar width before any user drag. */
@@ -19,14 +19,16 @@ export const SIDEBAR_DEFAULT = 280
 export const SIDEBAR_COLLAPSED = 56
 /** Frame width below which the sidebar overlays the main content without a rail. */
 export const SIDEBAR_DRAWER_BREAKPOINT = 768
-/** Viewport width below which the sidebar auto-collapses to the rail (deepsuite
- * LG breakpoint); a manual toggle below it re-expands over the squeezed center
- * (stores.ts narrowExpanded). */
-export const SIDEBAR_AUTO_COLLAPSE = 1024
+/**
+ * Viewport width below which the sidebar leaves the grid for the drawer. The
+ * former 1024px auto-collapse band is gone: a shrinking frame keeps the column
+ * in the grid and only the drawer (and the explicit toggle) collapses it.
+ */
+export const SIDEBAR_AUTO_COLLAPSE = 768
 /** Right column drag clamp floor. */
-export const RIGHTBAR_MIN = 240
+export const RIGHTBAR_MIN = 300
 /** Maximum normal right panel width as a fraction of the frame. */
-export const RIGHTBAR_MAX_RATIO = 0.88
+export const RIGHTBAR_MAX_RATIO = 0.7
 /** First-open right panel preference as a fraction of the frame. */
 export const RIGHTBAR_DEFAULT_RATIO = 0.45
 
