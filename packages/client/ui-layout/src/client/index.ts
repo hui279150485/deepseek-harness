@@ -29,6 +29,10 @@ import { ThemePresenter } from './theme-presenter.ts'
 // against; the frame components and the store factory are package-internal.
 export { LayoutController } from './service.ts'
 export type { ILayout, MainPanelId, PanelInfo } from './service.ts'
+// Runtime product name: the Host-injected/browser-overridden brand string that
+// the frame title and the sidebar wordmark render.
+export { readBrandName, resetBrandName, setBrandName, subscribeBrandName, useBrandName, BRAND_NAME_STORAGE_KEY } from './brand.ts'
+export type { InjectedBrand } from './brand.ts'
 
 /** Selector hook over root-scoped panel selection. */
 export type UsePanelInfo = SnapshotSelectorHook<PanelInfo>
