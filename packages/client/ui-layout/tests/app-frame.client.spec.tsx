@@ -300,10 +300,10 @@ describe('AppFrame', () => {
 })
 
 describe('AppFrame normal width concessions', () => {
-  it('centers the sidebar while folded in landscape and restores its width without remounting', () => {
+  it('centers the sidebar while folded in landscape and restores its track without remounting', () => {
     frameWidth = 951
     const { frame, instance, sidebarOwner, getByTestId, unmount } = mountFrame()
-    act(() => { instance.actions.setSidebar(360); instance.actions.toggleSidebar() })
+    act(() => { instance.actions.setSidebar(360) })
     const sidebar = getByTestId('sidebar-content')
     expect(tracks(frame)[0]).toBe(360)
     fireEvent.transitionEnd(frame, { propertyName: 'grid-template-columns' })
@@ -315,19 +315,14 @@ describe('AppFrame normal width concessions', () => {
     expect(getByTestId('sidebar-content')).toBe(sidebar)
     act(() => { instance.actions.toggleSidebar() })
     expect(tracks(frame)[0]).toBe(56)
-    resize(767)
-    expect(frame.dataset.animating).toBeUndefined()
-    act(() => { instance.actions.toggleSidebar() })
-    expect(sidebarOwner()).toEqual({ collapsed: false, width: 360, drawer: true, animating: true })
-    resize(951)
     act(() => { instance.actions.toggleSidebar() })
     expect(tracks(frame)[0]).toBe(475.5)
     fireEvent.transitionEnd(frame, { propertyName: 'grid-template-columns' })
     act(() => { foldedLandscape.set(false) })
-    expect(tracks(frame)[0]).toBe(360)
+    expect(tracks(frame)[0]).toBe(280)
     expect(frame.dataset.animating).toBe('true')
     expect(frame.querySelector('[data-side="sidebar"]')).not.toBeNull()
-    expect(instance.getSnapshot().layoutInfo.sidebar).toBe(360)
+    expect(instance.getSnapshot().layoutInfo.sidebar).toBe(280)
     unmount()
   })
 
@@ -335,7 +330,7 @@ describe('AppFrame normal width concessions', () => {
     frameWidth = 1000
     const { instance, rightOwner } = mountFrame(1920)
     expect(instance.getSnapshot().layoutInfo.viewportWidth).toBe(1000)
-    expect(rightOwner()).toEqual({ width: 450, viewportWidth: 1000, canShow: true })
+    expect(rightOwner()).toEqual({ width: 320, viewportWidth: 1000, canShow: true })
     act(() => { instance.actions.openRightbar(true, false) })
     expect(instance.getSnapshot().layoutInfo.rightbar).toBe(450)
     resize(1920)
@@ -364,16 +359,16 @@ describe('AppFrame normal width concessions', () => {
     expect(tracks(frame)).toEqual([420, 0])
   })
 
-  it('uses the post-collapse left rail to permit a narrow first opening', () => {
+  it('opens the right panel beside a collapsed rail', () => {
     frameWidth = 800
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.toggleSidebar() })
-    expect(tracks(frame)).toEqual([280, 0])
+    expect(tracks(frame)).toEqual([56, 0])
     expect(rightOwner()).toEqual({ width: 344, viewportWidth: 800, canShow: true })
     act(() => { instance.actions.openRightbar(true, false) })
     expect(tracks(frame)).toEqual([56, 360])
+    expect(rightOwner()).toEqual({ width: 344, viewportWidth: 800, canShow: true })
     expect(instance.getSnapshot().layoutInfo).toMatchObject({ narrowExpanded: false, rightbar: 360 })
-    expect(rightOwner().canShow).toBe(true)
   })
 
   it.each([[768, 312, true], [767, 345, true], [700, 300, true], [699, 0, false]] as const)('reports eligibility at %ipx', (width, rightbar, canShow) => {
@@ -384,35 +379,41 @@ describe('AppFrame normal width concessions', () => {
   })
 
   it('does not anticipate another left collapse after the right panel is already shown', () => {
-    frameWidth = 800
+    frameWidth = 700
     const { instance, rightOwner } = mountFrame()
     act(() => { instance.actions.openRightbar(true, false); instance.actions.toggleSidebar() })
     expect(rightOwner().canShow).toBe(false)
   })
 
-  it('auto-collapses only below 1024px and preserves the wide sidebar preference', () => {
-    const { frame, instance } = mountFrame()
+  it('auto-collapses only below the drawer breakpoint and preserves the wide sidebar preference', () => {
+    const { frame, instance, sidebarOwner } = mountFrame()
     act(() => { instance.actions.setSidebar(400) })
-    resize(1024)
-    expect(tracks(frame)[0]).toBe(400)
-    resize(1023)
-    expect(tracks(frame)[0]).toBe(56)
+    resize(768)
+    // The saved width keeps its value; the frame cap (768 - CENTER_MIN) bounds the track.
+    expect(tracks(frame)[0]).toBe(368)
+    resize(767)
+    // Below the breakpoint the sidebar overlays the frame, so it has no track.
+    expect(tracks(frame)[0]).toBe(0)
+    expect(sidebarOwner()).toMatchObject({ collapsed: true, drawer: true })
     act(() => { instance.actions.toggleSidebar() })
-    expect(tracks(frame)[0]).toBe(400)
-    resize(980)
-    expect(tracks(frame)[0]).toBe(400)
+    // The owner reports the saved preference; only the grid track is frame-bounded.
+    expect(sidebarOwner()).toMatchObject({ collapsed: false, width: 400, drawer: true })
+    resize(700)
+    expect(sidebarOwner()).toMatchObject({ width: 400, drawer: true })
     act(() => { instance.actions.toggleSidebar() })
-    expect(tracks(frame)[0]).toBe(56)
+    expect(sidebarOwner().collapsed).toBe(true)
     resize(1920)
     expect(tracks(frame)[0]).toBe(400)
   })
 
   it('re-expands a wide-closed sidebar at the default width while narrow', () => {
-    const { frame, instance } = mountFrame()
+    const { frame, instance, sidebarOwner } = mountFrame()
     act(() => { instance.actions.toggleSidebar() })
-    resize(980)
+    resize(700)
     act(() => { instance.actions.toggleSidebar() })
-    expect(tracks(frame)[0]).toBe(280)
+    // The drawer overlays the frame (no grid track) but keeps its default width.
+    expect(tracks(frame)[0]).toBe(0)
+    expect(sidebarOwner()).toEqual({ collapsed: false, width: 280, drawer: true, animating: true })
     expect(instance.getSnapshot().layoutInfo.sidebar).toBe(0)
   })
 })
@@ -482,7 +483,7 @@ describe('AppFrame right panel presentation', () => {
     const { frame, instance } = mountFrame()
     // Shrinking across the breakpoint flips the collapse in the same update as
     // the viewport change: no easing, the tracks land with the window edge.
-    resize(900)
+    resize(700)
     expect(frame.dataset.sidebarCollapsed).toBe('true')
     expect(frame.dataset.animating).toBeUndefined()
     // A user toggle at the now-stable viewport still eases.
@@ -492,11 +493,11 @@ describe('AppFrame right panel presentation', () => {
 
   it('skips drawer entry motion from a collapsed rail while retaining explicit toggle motion', () => {
     const { frame, instance } = mountFrame()
+    // Wide frame, rail only: entering the drawer keeps that collapsed start.
+    act(() => { instance.actions.toggleSidebar() })
     resize(768)
     expect(frame.dataset.sidebarInstant).toBeUndefined()
     resize(767)
-    expect(frame.dataset.sidebarInstant).toBe('true')
-    resize(766)
     expect(frame.dataset.sidebarInstant).toBe('true')
     act(() => { instance.actions.toggleSidebar() })
     expect(frame.dataset.sidebarInstant).toBeUndefined()
@@ -795,7 +796,7 @@ describe('sidebar drawer', () => {
     expect(frame.querySelector('[data-sidebar-mask]')).toBe(mask)
   })
 
-  it('closes the drawer on navigation and restores the rail at 768px', () => {
+  it('closes the drawer on navigation and restores the wide sidebar at 768px', () => {
     frameWidth = 767
     const { frame, instance, sidebarOwner } = mountFrame()
     act(() => { instance.actions.toggleSidebar() })
@@ -803,8 +804,8 @@ describe('sidebar drawer', () => {
     expect(sidebarOwner().collapsed).toBe(true)
     act(() => { instance.actions.toggleSidebar() })
     resize(768)
-    expect(sidebarOwner()).toEqual({ collapsed: true, width: 56, drawer: false, animating: false })
-    expect(tracks(frame)).toEqual([56, 0])
+    expect(sidebarOwner()).toEqual({ collapsed: false, width: 280, drawer: false, animating: false })
+    expect(tracks(frame)).toEqual([280, 0])
     resize(767)
     expect(sidebarOwner().collapsed).toBe(true)
     expect(tracks(frame)).toEqual([0, 0])

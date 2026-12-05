@@ -125,6 +125,7 @@ export function apply(ctx: ClientContext): void {
     name: 'settings.general.item',
     id: 'brand-name',
     order: 5,
+    locale: NS,
   }, BrandNameRow))
   const connection = ctx.get('connection') as ConnectionHandle
   const carrier = (globalThis as typeof globalThis & { dshDesktop?: { protocolVersion: number; updates?: DesktopUpdateBridge } }).dshDesktop

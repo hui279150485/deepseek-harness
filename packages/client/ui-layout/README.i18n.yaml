@@ -15,8 +15,11 @@
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-client-ui-layout/use-this-package:
-  en: 6a483f5d65a7aa66
-  zh: 5f37e6a193cc21fe
+  en: 0f9a03205bf34260
+  zh: 7a9e1273b14897b2
+/deepseek-ai-dsh-client-ui-layout/use-this-package/deployment-brand-name:
+  en: 134900c67787de83
+  zh: f94dae051d7ff9c0
 /deepseek-ai-dsh-client-ui-layout/use-this-package/window-chrome-seat:
   en: 7eac53b38d0777fe
   zh: 7f9422dff671ba50
@@ -36,8 +39,8 @@
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
 /deepseek-ai-dsh-client-ui-layout/known-limitations-and-deferred-work:
-  en: eecaa0f60e37d6dd
-  zh: a1e24d51556980a6
+  en: d65e8b1e49545d8e
+  zh: 944c3071079032bd
 /deepseek-ai-dsh-client-ui-layout/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

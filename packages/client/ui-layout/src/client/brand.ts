@@ -35,6 +35,9 @@ const listeners = new Set<() => void>()
 /** Last resolved value, so `useSyncExternalStore` sees a stable snapshot. */
 let snapshot: string | undefined
 
+/** Whether this host delivered the rename event to local subscribers. */
+let bridged = false
+
 /** Transient storage failures must never break the shell. */
 function storage(): Storage | undefined {
   try {
@@ -72,17 +75,21 @@ function getSnapshot(): string {
 }
 
 /**
- * Notify every mounted surface and keep other tabs in step.
- * @param announce - whether to dispatch the cross-tab storage/change events.
+ * Notify every mounted surface, exactly once per rename.
+ * @param announce - whether an already-bridged host carries the notification
+ *   through its change event, including to other tabs.
  */
 function notify(announce: boolean): void {
   snapshot = undefined
-  for (const listener of [...listeners]) listener()
-  if (!announce) return
+  if (!announce || !bridged) {
+    for (const listener of [...listeners]) listener()
+    return
+  }
   try {
     globalThis.dispatchEvent(new Event(BRAND_CHANGE_EVENT))
   } catch {
-    /* a non-window host has no event target; subscribers already ran */
+    /* a host without an event target still owes its subscribers this notification */
+    for (const listener of [...listeners]) listener()
   }
 }
 
@@ -126,6 +133,7 @@ export function subscribeBrandName(listener: () => void): () => void {
     try {
       globalThis.addEventListener?.('storage', onStorage)
       globalThis.addEventListener?.(BRAND_CHANGE_EVENT, onLocal)
+      bridged = true
     } catch {
       /* non-window host: local notifications only */
     }
@@ -133,6 +141,7 @@ export function subscribeBrandName(listener: () => void): () => void {
   return () => {
     listeners.delete(listener)
     if (listeners.size > 0) return
+    bridged = false
     try {
       globalThis.removeEventListener?.('storage', onStorage)
       globalThis.removeEventListener?.(BRAND_CHANGE_EVENT, onLocal)

@@ -37,6 +37,20 @@ Global panels occupy the root-scoped `main` keyed slot; `conversation` is the re
 
 The single root-scoped `shell.bottom` slot spans the full width below the three columns. Its occupant controls its own height and visibility; the columns shrink by that height, and empty content reserves no space. Main-panel navigation preserves the bottom component. Column resize handles stop above it, while `shell.overlay` covers the whole frame. The default composition leaves this slot empty.
 
+<a id="deployment-brand-name"></a>
+### Deployment brand name
+
+The Host entry projects one product name for the whole deployment. Set `brandName` on the package row in the profile:
+
+```yaml
+- id: ui-layout
+  name: '@deepseek-ai/dsh-client-ui-layout'
+  config:
+    brandName: Cockpit Workbench
+```
+
+The value becomes the `__DSH_BRAND__` index global, which the served page carries ahead of every browser plugin. An empty `brandName`, the default, contributes no row and keeps the build-time title. Resolution order in the browser is: this browser's override from Settings, then the deployment name, then the build-time `DSH_CLIENT_TITLE`, then the localized `common.brand.localBuild`. A rename reaches the document title and the sidebar wordmark on the next render.
+
 <a id="window-chrome-seat"></a>
 ### Window-chrome seat
 
@@ -101,6 +115,7 @@ These limits define the current layout behavior. They are current package constr
 - **Extremely narrow windows** — after the right panel closes, the center may still fall below 400px; browser drawers reserve no sidebar width below 768px.
 - **Track and panel travel on one shared curve only while animating** — during a discrete open/close the frame sets `data-animating`, outside a drag passes the same state to the sidebar as its `animating` owner prop, and its track transition and the occupant's slide read the same duration and easing variables; an occupant that used its own would detach the panel's edge from the conversation's while squeezing. Drags and instant presentation switches run transition-free, so the curve does not cover them.
 - **No scroll anchoring during squeeze reflow** — layout changes may move the reader's viewport.
+- **A browser override outranks the deployment name** — Settings stores a rename in each browser's `localStorage`, so a deployment that needs one enforced name has no lock; the deployment value is the fallback the row resets to.
 
 <a id="dev-note"></a>
 ### Dev Note

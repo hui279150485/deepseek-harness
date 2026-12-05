@@ -37,6 +37,20 @@ kind: "package-reference"
 
 root 作用域的单一 `shell.bottom` slot 横跨三列下方的整行。占用方控制自身高度与显隐；三列按该高度缩短，空内容不预留空间。切换主面板时保留底部组件。列宽拖拽手柄止于底部内容上方，`shell.overlay` 仍覆盖整个框架。默认组合不占用此 slot。
 
+<a id="deployment-brand-name"></a>
+### 部署级品牌名称
+
+宿主入口为整个部署投射一个产品名称。在 profile 的插件行上设置 `brandName`：
+
+```yaml
+- id: ui-layout
+  name: '@deepseek-ai/dsh-client-ui-layout'
+  config:
+    brandName: Cockpit Workbench
+```
+
+该值成为 `__DSH_BRAND__` 这个 index 全局，服务端页面在装载任何浏览器插件之前就携带它。`brandName` 为空（默认）时不贡献任何行，沿用构建时的标题。浏览器中的解析顺序是：设置页保存的当前浏览器覆盖、部署名称、构建时的 `DSH_CLIENT_TITLE`、本地化的 `common.brand.localBuild`。改名在下次渲染时抵达文档标题与侧栏字标。
+
 <a id="window-chrome-seat"></a>
 ### 窗口 chrome 座
 
@@ -101,6 +115,7 @@ root 注册通过注入的可观察源提供横屏折叠状态，由渲染器负
 - **极窄窗口**——右侧面板关闭后，中栏仍可能小于 400px；低于 768px 时，浏览器抽屉不占据侧栏宽度。
 - **轨道与面板仅在动画期间沿同一条曲线运动**——离散开合时框架设置 `data-animating`，非拖拽期间把同一状态作为 `animating` owner prop 交给侧边栏，其轨道过渡和占用方的滑入读取同一组时长与缓动变量；占用方若自用一套，挤压时面板边缘就会与会话界面的边缘脱开。拖拽和即时呈现切换不带过渡，因此该曲线不覆盖它们。
 - **挤压重排期间无滚动锚定**——布局变化可能移动读者的视口。
+- **浏览器覆盖优先于部署名称**——设置页把改名存进各浏览器的 `localStorage`，因此需要统一名称的部署没有锁定手段；部署值是该行「恢复默认」所回到的值。
 
 <a id="dev-note"></a>
 ### 开发备注

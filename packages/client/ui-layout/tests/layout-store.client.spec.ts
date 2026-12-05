@@ -36,12 +36,14 @@ describe('createLayoutStore', () => {
     expect(write).not.toHaveBeenCalled()
   })
 
-  it('clamps the sidebar to 264–420px', () => {
+  it('clamps the sidebar to 264px and the frame-relative ceiling', () => {
     const { store, actions } = createLayoutStore().create()
+    actions.setViewportWidth(1920)
     actions.setSidebar(1)
     expect(store.getSnapshot().layoutInfo.sidebar).toBe(264)
+    // 0.8 × 1920 = 1536 keeps the center above CENTER_MIN (1920 - 400 = 1520).
     actions.setSidebar(9999)
-    expect(store.getSnapshot().layoutInfo.sidebar).toBe(420)
+    expect(store.getSnapshot().layoutInfo.sidebar).toBe(1520)
   })
 
   it('toggles the wide sidebar between closed and default width', () => {
@@ -56,23 +58,23 @@ describe('createLayoutStore', () => {
   it('keeps the sidebar preference while toggling its narrow override', () => {
     const { store, actions } = createLayoutStore().create()
     actions.setSidebar(400)
-    actions.setViewportWidth(980)
+    actions.setViewportWidth(700)
     actions.toggleSidebar()
-    expect(store.getSnapshot().layoutInfo).toMatchObject({ sidebar: 400, viewportWidth: 980, narrowExpanded: true })
+    expect(store.getSnapshot().layoutInfo).toMatchObject({ sidebar: 400, viewportWidth: 700, narrowExpanded: true })
     actions.toggleSidebar()
     expect(store.getSnapshot().layoutInfo).toMatchObject({ sidebar: 400, narrowExpanded: false })
   })
 
-  it('clears the manual override only when crossing 1024px', () => {
+  it('clears the manual override only when crossing the drawer breakpoint', () => {
     const { store, actions } = createLayoutStore().create()
-    actions.setViewportWidth(980)
+    actions.setViewportWidth(700)
     actions.toggleSidebar()
-    actions.setViewportWidth(980)
-    actions.setViewportWidth(1023)
+    actions.setViewportWidth(700)
+    actions.setViewportWidth(767)
     expect(store.getSnapshot().layoutInfo.narrowExpanded).toBe(true)
-    actions.setViewportWidth(1024)
+    actions.setViewportWidth(768)
     expect(store.getSnapshot().layoutInfo.narrowExpanded).toBe(false)
-    actions.setViewportWidth(980)
+    actions.setViewportWidth(700)
     expect(store.getSnapshot().layoutInfo.narrowExpanded).toBe(false)
   })
 })
@@ -199,7 +201,7 @@ describe('right panel', () => {
   it('collapses a manually expanded narrow sidebar on opening, not presentation reports', () => {
     const { store, actions } = createLayoutStore().create()
     actions.setSidebar(400)
-    actions.setViewportWidth(800)
+    actions.setViewportWidth(700)
     actions.toggleSidebar()
     actions.openRightbar(true, false)
     expect(store.getSnapshot().layoutInfo).toMatchObject({ sidebar: 400, narrowExpanded: false })
@@ -300,11 +302,13 @@ describe('drawer navigation', () => {
     expect(store.getSnapshot().layoutInfo.narrowExpanded).toBe(false)
   })
 
-  it('keeps a tablet sidebar open when navigating', () => {
+  it('treats the drawer breakpoint as the wide boundary when navigating', () => {
     const { store, actions } = createLayoutStore().create()
     actions.setViewportWidth(768)
     actions.toggleSidebar()
+    // 768 is wide now: the toggle closes the preference instead of opening a drawer.
+    expect(store.getSnapshot().layoutInfo).toMatchObject({ sidebar: 0, narrowExpanded: false })
     actions.selectPanel(null)
-    expect(store.getSnapshot().layoutInfo.narrowExpanded).toBe(true)
+    expect(store.getSnapshot().layoutInfo.narrowExpanded).toBe(false)
   })
 })

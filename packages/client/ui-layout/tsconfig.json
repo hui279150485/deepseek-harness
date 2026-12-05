@@ -1,18 +1,29 @@
 {
+  // One project for both faces: the Host entry projects the deployment brand
+  // name into the served index, and the Client entry is the browser-only shell
+  // plugin. Node types are local to this package so the Host entry can type its
+  // `webserver/index-inject` listener; the Client sources stay browser-only.
   "extends": "../../../tsconfig.base.client.json",
   "compilerOptions": {
     "rootDir": "src",
-    "outDir": "lib/types"
+    "outDir": "lib/types",
+    "types": ["node", "client-build-environment", "client-assets"]
   },
   "include": [
     "src"
   ],
   "references": [
     {
+      "path": "../../host/webserver"
+    },
+    {
       "path": "../../util/brand"
     },
     {
       "path": "../../../vendor/cordis"
+    },
+    {
+      "path": "../../../vendor/schemastery"
     },
     {
       "path": "../locale/tsconfig.client.json"
