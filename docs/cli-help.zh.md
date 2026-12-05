@@ -42,6 +42,12 @@ Options:
                                  shipped profile template
   --patch <path>                 extra patch-list overlay applied after the
                                  profile layer (repeatable)
+  --home <dir>                   use this directory as the harness home
+                                 (configuration, sessions, credentials) instead
+                                 of $DSH_HOME
+  --bot <name>                   use <bots root>/<name> as the harness home, so
+                                 each bot keeps its own independent
+                                 configuration
   --dump-config                  print the composed profile tree and exit
   --dump-config-schema           print JSON Schema for profile entries and
                                  patches without mounting
@@ -57,6 +63,8 @@ Examples:
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
   dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  dsh --home D:\bots\sales web             boot with every user-data file under one chosen directory
+  dsh --bot sales web                       boot the "sales" bot: an independent home under the bots root
 
 ```
 
