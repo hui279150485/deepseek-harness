@@ -1,0 +1,21 @@
+# Replay/live composition patch: mount the deterministic evolution engine with a
+# single-episode cycle so one completed turn folds, records, and promotes.
+- insert:
+    - id: evolution
+      name: '@deepseek-ai/dsh-evolution'
+      config:
+        enabled: true
+        domains: [snapshot]
+        autoTrigger: true
+        enforceToolSet: false
+        population: 4
+        minEpisodes: 1
+        improvementMargin: 0
+        eliteSize: 1
+        maxEpisodes: 10
+        params:
+          - key: weight
+            min: 0
+            max: 1
+        tools: []
+        seedSalt: snapshot

@@ -1358,6 +1358,58 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-environment-ssh-config -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-evolution -->
+<a id="deepseek-aidsh-evolution"></a>
+
+## `@deepseek-ai/dsh-evolution`
+
+- `source`: [`packages/experimental/evolution/src/config.ts:20`](../packages/experimental/evolution/src/config.ts)
+
+```ts config-catalog
+/** Resolved configuration. */
+export interface Config {
+  /** Master switch; the engine is inert until true. */
+  enabled: boolean
+  /** Domains the engine cycles for. Empty means no automatic work. */
+  domains: string[]
+  /** Run a cycle at the end of each observed turn. */
+  autoTrigger: boolean
+  /** Enforce the selected tool set through tools/pre-execute. */
+  enforceToolSet: boolean
+  /** Candidate count per cycle. */
+  population: number
+  /** Minimum episodes before a cycle runs. */
+  minEpisodes: number
+  /** Relative improvement a winner must beat the incumbent by. */
+  improvementMargin: number
+  /** Number of top fitness values averaged as the challenger score. */
+  eliteSize: number
+  /** Max episodes retained per domain. */
+  maxEpisodes: number
+  /** Parameters the mutator may tune, with explicit bounds. */
+  params: ParamSpec[]
+  /** Tools the mutator may enable or disable. */
+  tools: string[]
+  /** Named seed salt; changing it starts a new lineage. */
+  seedSalt: string
+  /** State/patch root; defaults to the `data` category of the Harness home. */
+  root?: string
+  /** Harness home used when root is absent. */
+  dshHome?: string
+}
+
+/** One parameter key and its bounded search range. */
+export interface ParamSpec {
+  /** Stable parameter name the mutator emits as a gene key. */
+  readonly key: string
+  /** Inclusive lower bound of the values the mutator may choose. */
+  readonly min: number
+  /** Inclusive upper bound of the values the mutator may choose. */
+  readonly max: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-evolution -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-api-speech-to-text -->
 <a id="deepseek-aidsh-experimental-api-speech-to-text"></a>
 

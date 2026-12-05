@@ -1,0 +1,8 @@
+version: 1
+scenario: evolution-observe
+profile: headless
+composition: default
+recording: authored
+platform: posix
+header:
+  class: default
